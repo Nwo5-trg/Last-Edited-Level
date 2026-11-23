@@ -1,0 +1,31 @@
+{
+	"geode": "6.0.0-beta.1",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "nwo5.silly-no-semicolons",
+	"name": "Last Edited Level",
+	"version": "v1.0.0",
+	"developer": "nwo5",
+	"description": "button in menulayer to goto last edited level",
+	"tags": ["utility", "offline"],
+	"links": {
+        "source": "https://github.com/Nwo5-trg/Last-Edited-Level",
+        "community": "https://discord.gg/AeFeYWGUxZ"
+    },
+	"settings": {
+		"enabled": {
+			"type": "bool",
+			"name": "Enabled",
+			"default": true
+		},
+		"show-editor-shortcut": {
+			"type": "bool",
+			"name": "Show Editor Shortcut",
+			"default": true
+		}
+	}
+}
