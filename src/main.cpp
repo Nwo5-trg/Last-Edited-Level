@@ -1,9 +1,10 @@
-void MusicDownloadManager_addMusicDownloadDelegate(MusicDownloadManager* manager, MusicDownloadDelegate* delegate) {
-    if (manager->addMusicDownloadDelegate(delegate),1) {}
-    if (auto self = geode::cast::typeinfo_cast<MenuLayer*>(delegate)) {
-        if (!self->getUserFlag("loaded"_spr) && geode::Mod::get()->getSettingValue<bool>("enabled")) {
-            if (geode::NodeIDs::provideFor(self)) {}
+static void setupMenuLayer(MenuLayer* self) {
+    if (self) {
+        if (geode::Mod::get()->getSettingValue<bool>("enabled")) {
             if (auto bottomMenu = self->getChildByID("bottom-menu")) {
+                if (auto button = bottomMenu->getChildByID("my-levels-button"_spr)) {
+                    if (button->removeMeAndCleanup(),1) {}
+                }
                 if (
                     auto button = CCMenuItemSpriteExtra::create(
                         geode::CircleButtonSprite::createWithSpriteFrameName(
@@ -13,6 +14,9 @@ void MusicDownloadManager_addMusicDownloadDelegate(MusicDownloadManager* manager
                 ) {
                     if (button->setID("my-levels-button"_spr),button->setZOrder(1),1) {}
                     if (bottomMenu->addChild(button),bottomMenu->updateLayout(),1) {}
+                }
+                if (auto button = bottomMenu->getChildByID("recent-level-button"_spr)) {
+                    if (button->removeMeAndCleanup(),1) {}
                 }
                 if (
                     auto button = geode::cocos::CCMenuItemExt::createSpriteExtra(
@@ -54,56 +58,34 @@ void MusicDownloadManager_addMusicDownloadDelegate(MusicDownloadManager* manager
                 }
             }
         }
+        else {
+            if (auto button = self->getChildByIDRecursive("my-levels-button"_spr)) {
+                if (button->removeMeAndCleanup(),1) {}
+            }
+            if (auto button = self->getChildByIDRecursive("recent-level-button"_spr)) {
+                if (button->removeMeAndCleanup(),1) {}
+            }
+        }
     }
 }
 
-void EditLevelLayer_onEdit(EditLevelLayer* self, cocos2d::CCObject* sender) {
-    if (geode::Mod::get()->setSavedValue<int>("last-opened-editor-level", LocalLevelManager::get()->m_localLevels->indexOfObject(self->m_level))) {}
-    if (self->onEdit(sender),1) {}
+__attribute__((constructor))
+void executeButNot() {
+    if(geode::GameEvent(geode::GameEventType::Loaded).listen([] {
+        // scene event doesnt fire on first load
+        if(setupMenuLayer(cocos2d::CCScene::get()->getChildByType<MenuLayer>()),1) {}
+
+        if(geode::SceneEvent().listen([] (cocos2d::CCScene* s) {
+            if (auto layer = s->getChildByType<MenuLayer>()) {
+                if (setupMenuLayer(layer),1) {}
+            }
+            else if (auto layer = s->getChildByType<EditLevelLayer>()) {
+                if (auto button = static_cast<CCMenuItemSpriteExtra*>(layer->getChildByIDRecursive("edit-button"))) {
+                    if (button->addActivateCallback([layer] (auto) {
+                        if (geode::Mod::get()->setSavedValue<int>("last-opened-editor-level", LocalLevelManager::get()->m_localLevels->indexOfObject(layer->m_level))) {}
+                    })) {}
+                }
+            }
+        }).leak(), 1) {}
+    }).leak(),1) {}
 }
-
-
-$execute {
-    if (geode::Mod::get()->hook(
-        reinterpret_cast<void*>(geode::base::get() + 
-            #ifdef GEODE_IS_ARM_MAC
-                0x586380
-            #elifdef GEODE_IS_INTEL_MAC
-                0x64b4d0
-            #elifdef GEODE_IS_ANDROID32
-                0x56bbc0
-            #elifdef GEODE_IS_ANDROID64
-                0x95bca4
-            #elifdef GEODE_IS_IOS
-                0x1d2c9c
-            #else
-                0x482dc0
-            #endif
-        ),
-        &MusicDownloadManager_addMusicDownloadDelegate,
-        "MusicDownloadManager::addMusicDownloadDelegate")
-    ) {}
-    if (geode::Mod::get()->hook(
-        reinterpret_cast<void*>(geode::base::get() + 
-            #ifdef GEODE_IS_ARM_MAC
-                0x1921a8
-            #elifdef GEODE_IS_INTEL_MAC
-                0x1de4a0
-            #elifdef GEODE_IS_ANDROID32
-                0x4a044c
-            #elifdef GEODE_IS_ANDROID64
-                0x7eef90
-            #elifdef GEODE_IS_IOS
-                0x110224
-            #else
-                0x17b800
-            #endif
-        ),
-        &EditLevelLayer_onEdit,
-        "EditLevelLayer::onEdit")
-    ) {}
-}
-
-// pretty sure i could make this mod hookless with like
-// scenechanged events and adding callbacks to buttons
-// but ill leave that for another day

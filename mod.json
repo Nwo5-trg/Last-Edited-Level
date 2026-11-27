@@ -8,7 +8,7 @@
 	},
 	"id": "nwo5.silly-no-semicolons",
 	"name": "Last Edited Level",
-	"version": "v1.0.0",
+	"version": "v1.1.0",
 	"developer": "nwo5",
 	"description": "button in menulayer to goto last edited level",
 	"tags": ["utility", "offline"],
